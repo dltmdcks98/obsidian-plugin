@@ -1,5 +1,5 @@
 {
-  "html": "<h1 id=\"export-1\" data-export-id=\"export-1\">Example</h1>\n<blockquote class=\"callout\" data-export-id=\"export-2\"><p class=\"callout-title\" data-export-id=\"export-2\">Notice</p><p class=\"callout-content\" data-export-id=\"export-2\">Synthetic content</p>\n</blockquote>\n<ul data-export-id=\"export-2\">\n<li class=\"task-list-item\" data-export-id=\"export-6\"><input type=\"checkbox\" disabled=\"\" checked=\"\" data-export-id=\"export-7\"> Done</li>\n<li class=\"task-list-item\" data-export-id=\"export-6\"><input type=\"checkbox\" disabled=\"\" data-export-id=\"export-7\"> Pending</li>\n</ul>\n<table data-export-id=\"export-10\">\n<thead data-export-id=\"export-6\">\n<tr data-export-id=\"export-12\">\n<th data-export-id=\"export-13\">Item</th>\n<th data-export-id=\"export-13\">Value</th>\n</tr>\n</thead>\n<tbody data-export-id=\"export-6\">\n<tr data-export-id=\"export-12\">\n<td data-export-id=\"export-17\">Example</td>\n<td data-export-id=\"export-17\">1</td>\n</tr>\n</tbody>\n</table>\n<pre data-export-id=\"export-19\"><code class=\"language-js\" data-export-id=\"export-6\">const answer = 1;\n</code></pre>\n<p data-export-id=\"export-2\"><a href=\"https://example.invalid/docs\" rel=\"noopener noreferrer\" data-export-id=\"export-6\">External</a></p>\n<p data-export-id=\"export-2\">[이미지 제외]\n[비공개 링크]</p>\n<p data-export-id=\"export-2\">[이미지 제외]</p>\n<p data-export-id=\"export-2\">[지원하지 않는 콘텐츠]</p><p data-export-id=\"export-2\">[지원하지 않는 콘텐츠]</p><p data-export-id=\"export-2\">[수식 제외]</p>\n<p data-export-id=\"export-2\">[지원하지 않는 콘텐츠]</p>\n<p data-export-id=\"export-2\"><img src=\"/api/blog/assets/4b49706e-ef8b-46a4-8d86-3e281276239e\" alt=\"선택한 이미지\" data-export-id=\"export-6\"></p>\n",
+  "html": "<h1 id=\"export-1\" data-export-id=\"export-1\">Example</h1>\n<blockquote class=\"callout\" data-export-id=\"export-2\"><p class=\"callout-title\" data-export-id=\"export-2\">Notice</p><p class=\"callout-content\" data-export-id=\"export-2\">Synthetic content</p>\n</blockquote>\n<ul data-export-id=\"export-2\">\n<li class=\"task-list-item\" data-export-id=\"export-6\"><input type=\"checkbox\" disabled=\"\" checked=\"\" data-export-id=\"export-7\"> Done</li>\n<li class=\"task-list-item\" data-export-id=\"export-6\"><input type=\"checkbox\" disabled=\"\" data-export-id=\"export-7\"> Pending</li>\n</ul>\n<table data-export-id=\"export-10\">\n<thead data-export-id=\"export-11\">\n<tr data-export-id=\"export-12\">\n<th data-export-id=\"export-13\">Item</th>\n<th data-export-id=\"export-13\">Value</th>\n</tr>\n</thead>\n<tbody data-export-id=\"export-11\">\n<tr data-export-id=\"export-12\">\n<td data-export-id=\"export-17\">Example</td>\n<td data-export-id=\"export-17\">1</td>\n</tr>\n</tbody>\n</table>\n<pre data-export-id=\"export-19\"><code class=\"language-js\" data-export-id=\"export-6\">const answer = 1;\n</code></pre>\n<p data-export-id=\"export-2\"><a href=\"https://example.invalid/docs\" rel=\"noopener noreferrer\" data-export-id=\"export-6\">External</a></p>\n<p data-export-id=\"export-2\">[이미지 제외]\n[비공개 링크]</p>\n<p data-export-id=\"export-2\">[이미지 제외]</p>\n<p data-export-id=\"export-2\">[지원하지 않는 콘텐츠]</p><p data-export-id=\"export-2\">[지원하지 않는 콘텐츠]</p><p data-export-id=\"export-2\">[수식 제외]</p>\n<p data-export-id=\"export-2\">[지원하지 않는 콘텐츠]</p>\n<p data-export-id=\"export-2\"><img src=\"/api/blog/assets/4b49706e-ef8b-46a4-8d86-3e281276239e\" alt=\"선택한 이미지\" data-export-id=\"export-6\"></p>\n",
   "styles": {
     "profileId": "obsidian-static-v1",
     "elements": [
@@ -31,6 +31,7 @@
           "line-height": "normal",
           "text-align": "start",
           "display": "inline-block",
+          "border-width": "2px",
           "margin-top": "3px",
           "margin-bottom": "3px"
         }
@@ -39,7 +40,16 @@
         "id": "export-10",
         "declarations": {
           "background-color": "rgba(0, 0, 0, 0)",
-          "display": "table"
+          "display": "table",
+          "width": "100%",
+          "max-width": "100%"
+        }
+      },
+      {
+        "id": "export-11",
+        "declarations": {
+          "background-color": "rgba(0, 0, 0, 0)",
+          "vertical-align": "middle"
         }
       },
       {
@@ -54,14 +64,28 @@
         "declarations": {
           "background-color": "rgba(0, 0, 0, 0)",
           "font-weight": "bold",
-          "display": "table-cell"
+          "display": "table-cell",
+          "border-style": "solid",
+          "border-width": "1px",
+          "border-color": "#a0a0a0",
+          "padding-top": "6px",
+          "padding-bottom": "6px",
+          "padding-left": "8px",
+          "padding-right": "8px"
         }
       },
       {
         "id": "export-17",
         "declarations": {
           "background-color": "rgba(0, 0, 0, 0)",
-          "display": "table-cell"
+          "display": "table-cell",
+          "border-style": "solid",
+          "border-width": "1px",
+          "border-color": "#a0a0a0",
+          "padding-top": "6px",
+          "padding-bottom": "6px",
+          "padding-left": "8px",
+          "padding-right": "8px"
         }
       },
       {

@@ -1,7 +1,7 @@
 {
   "sourceId": "a28dc815-e647-4e35-9e46-6bc6b8dd9d2b",
   "expectedRevision": 0,
-  "title": "새 게시글",
+  "title": "selected",
   "slug": "fixture",
   "summary": "",
   "tags": [],
@@ -25,7 +25,7 @@
     "schemaVersion": 1,
     "profile": "obsidian-static-v1",
     "obsidianVersion": "1.13.1",
-    "pluginVersion": "0.1.1"
+    "pluginVersion": "0.1.2"
   },
   "warnings": []
 }

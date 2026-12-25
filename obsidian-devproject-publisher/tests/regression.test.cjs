@@ -47,3 +47,39 @@ test('long-note export retains hard bounds on element count, depth, UTF-8 bytes 
  assert.equal(s.safeStyle('display','list-item'),false);assert.equal(s.safeStyle('border-top-color','rgb(1, 2, 3)'),false);assert.equal(s.safeStyle('max-width','none'),false);
  assert.equal(s.safeStyle('font-size','16px'),true);r.close();
 });
+
+test('selected document public title is prefilled from title property or filename and stays editable',async()=>{
+ const r=runtime(),f=r.setSource('# Heading'),mod=r.load('main.js'),p=new mod.default(r.app);
+ f.name='문서 제목.md';f.basename='문서 제목';
+ assert.equal(mod.documentTitle(f,undefined),'문서 제목');
+ assert.equal(mod.documentTitle(f,'  문서\n 속성 제목  '),'문서 속성 제목');
+ assert.equal(mod.documentTitle(f,{secret:'do not stringify'}),'문서 제목');
+ r.app.metadataCache.getFileCache=()=>({frontmatter:{title:'공개 기본 제목'}});
+ await p.onload();const m=new mod.PublishModal(p,f);await m.onOpen();
+ const input=m.contentEl.querySelector('input');assert.equal(input.value,'공개 기본 제목');
+ input.value='편집한 제목';input.dispatchEvent(new r.w.Event('input'));
+ assert.equal(m.title,'편집한 제목');assert.equal(r.calls.length,0);
+ m.onClose();r.close();
+});
+test('Markdown tables, aligned columns, loose/nested task items, quotes and strikethrough persist in HTML and server preview',async()=>{
+ const r=runtime(),f=r.setSource(''),e=r.load('tests/bundle/exporter.js'),s=r.load('tests/bundle/sanitizer.js'),m=r.load('main.js');
+ const source=['# 문서','', '| 항목 | 수량 | 상태 |','| :--- | ---: | :---: |','| **예시** | 12 | 완료 |','', '- [x] 확인','', '- [ ] 대기','  - 하위 항목','', '> 인용','', '~~취소~~와 `code`'].join('\n');
+ r.changeSource(source);const out=await e.renderSnapshot(r.app,f,source,new Set());
+ const doc=new r.w.DOMParser().parseFromString(out.html,'text/html');
+ assert.equal(doc.querySelectorAll('table thead th').length,3);assert.equal(doc.querySelectorAll('tbody td').length,3);
+ assert.equal(doc.querySelector('td strong').textContent,'예시');
+ const styles=new Map(Array.from(out.styles.elements,x=>[x.id,x.declarations]));
+ const cells=Array.from(doc.querySelectorAll('td'),el=>styles.get(el.getAttribute('data-export-id')));
+ assert.equal(cells[1]['text-align'],'right');assert.equal(cells[2]['text-align'],'center');
+ for(const cell of cells){assert.equal(cell['border-style'],'solid');assert.equal(cell['padding-left'],'8px');}
+ assert.equal(doc.querySelectorAll('input[type=checkbox][disabled]').length,2);
+ assert.equal(doc.querySelectorAll('input[checked]').length,1);assert.ok(doc.querySelector('li ul'));
+ assert.equal(doc.querySelector('del').textContent,'취소');assert.ok(doc.querySelector('blockquote'));assert.ok(doc.querySelector('code'));
+ const preview=await s.previewDocument(out.html,out.styles);
+ assert.match(preview,/text-align:right/);assert.match(preview,/border-width:1px/);assert.match(preview,/table/);
+ const css=out.styles.elements.map(e=>'[data-export-id="'+e.id+'"]{'+Object.entries(e.declarations).map(([k,v])=>k+':'+v).join(';')+'}').join('');
+ const server=await m.serverPreview('<style>'+css+'</style><body>'+out.html+'</body>',[]);
+ assert.match(server,/text-align:right/);assert.match(server,/border-width:1px/);assert.match(server,/<del[^>]*>취소<\/del>/);
+ assert.match(server,/script-src &#39;none&#39;/);assert.equal(r.calls.length,0);
+ r.close();
+});
