@@ -1,6 +1,6 @@
 import {App,Component,MarkdownRenderer,TFile} from 'obsidian';
 import MarkdownIt from 'markdown-it';
-import {sanitize} from './sanitizer';
+import {sanitize,safeStyle} from './sanitizer';
 import {sha256,Warning,warn} from './types';
 import {inspectRasterHeader,RasterMetadata} from './raster';
 const IMAGE=/\.(png|jpe?g|gif|webp)$/i;
@@ -39,6 +39,21 @@ export async function readSelected(app:App,attachment:Attachment):Promise<{bytes
  const bytes=await app.vault.readBinary(f);if(bytes.byteLength!==f.stat.size||attachment.fingerprint!==f.stat.mtime+':'+f.stat.size||app.vault.getAbstractFileByPath(f.path)!==f)throw new Error('첨부파일이 변경되었습니다.');const header=inspectRasterHeader(bytes),type=header.mediaType;const ext=f.extension.toLowerCase();if((type==='image/png'&&ext!=='png')||(type==='image/jpeg'&&!['jpg','jpeg'].includes(ext))||(type==='image/gif'&&ext!=='gif')||(type==='image/webp'&&ext!=='webp'))throw new Error('첨부파일 확장자와 바이트 형식이 다릅니다.');if(typeof createImageBitmap!=='function')throw new Error('안전한 이미지 decode 기능이 필요합니다.');const bitmap=await createImageBitmap(new Blob([bytes],{type}));try{if(bitmap.width!==header.width||bitmap.height!==header.height)throw new Error('이미지 decode dimensions가 일치하지 않습니다.');}finally{bitmap.close();}return {bytes,sha256:await sha256(bytes),mediaType:type,size:bytes.byteLength};}
 export async function renderSnapshot(app:App,file:TFile,source:string,selected:Set<string>,assetIds:Map<string,string>=new Map(),timeout=5000){
  const prepared=prepare(app,file,source,selected);const component=new Component();const container=document.createElement('div');container.className='markdown-preview-view markdown-rendered';container.style.cssText='position:absolute;left:-100000px;top:0;width:800px;pointer-events:none;';container.setAttribute('aria-hidden','true');document.body.appendChild(container);component.load();let timer:ReturnType<typeof setTimeout>|undefined;let observer:MutationObserver|undefined;
- try {await Promise.race([MarkdownRenderer.render(app,prepared.renderInput,container,file.path,component),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new Error('렌더링 시간 제한: 다시 미리보기를 만드세요.')),timeout);})]);if(timer)clearTimeout(timer);await new Promise<void>((resolve,reject)=>{let quiet:ReturnType<typeof setTimeout>;const bound=setTimeout(()=>{clearTimeout(quiet);reject(new Error('동적 렌더링이 안정되지 않았습니다.'));},500);const settle=()=>{clearTimeout(quiet);quiet=setTimeout(()=>{clearTimeout(bound);resolve();},60);};observer=new MutationObserver(settle);observer.observe(container,{childList:true,subtree:true,attributes:true,characterData:true});settle();});const markers=new Map<string,string>();for(const a of prepared.attachments){const id=assetIds.get(a.file.path);if(id)markers.set(a.key,id);}const result=sanitize(container,{assets:markers,computed:el=>getComputedStyle(el),warnings:prepared.warnings});return {...result,prepared};}
+ try {await Promise.race([MarkdownRenderer.render(app,prepared.renderInput,container,file.path,component),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new Error('렌더링 시간 제한: 다시 미리보기를 만드세요.')),timeout);})]);if(timer)clearTimeout(timer);await new Promise<void>((resolve,reject)=>{let quiet:ReturnType<typeof setTimeout>;const bound=setTimeout(()=>{clearTimeout(quiet);reject(new Error('동적 렌더링이 안정되지 않았습니다.'));},500);const settle=()=>{clearTimeout(quiet);quiet=setTimeout(()=>{clearTimeout(bound);resolve();},60);};observer=new MutationObserver(settle);observer.observe(container,{childList:true,subtree:true,attributes:true,characterData:true});settle();});const markers=new Map<string,string>();for(const a of prepared.attachments){const id=assetIds.get(a.file.path);if(id)markers.set(a.key,id);}const result=sanitize(container,{assets:markers,computed:el=>getComputedStyle(el),warnings:prepared.warnings});
+ // The computed text colors belong to the current Obsidian theme. Keep a safe,
+ // explicit surface with the exported HTML so the reader does not render light
+ // text against its default white iframe. No theme stylesheet is exported.
+ const style=getComputedStyle(container);const foreground=style.color.trim();
+ const backgroundCandidates=[style.backgroundColor.trim(),style.getPropertyValue('--background-primary').trim(),getComputedStyle(document.body).backgroundColor.trim()];
+ const opaque=(value:string)=>safeStyle('background-color',value)&&(/^(?:#[0-9a-f]{3}|#[0-9a-f]{6}|rgb\()/i.test(value)&&!value.startsWith('rgba('));
+ const dark=document.body.classList.contains('theme-dark')||document.documentElement.classList.contains('theme-dark');
+ const background=backgroundCandidates.find(opaque)||(dark?'#202124':'#ffffff');
+ // CSS is still checked by the existing client and server allowlists.
+ const surface:Record<string,string>={'background-color':background,'color':safeStyle('color',foreground)?foreground:(dark?'#eeeeee':'#202124'),'padding-top':'16px','padding-right':'16px','padding-bottom':'16px','padding-left':'16px','max-width':'100%'};
+ if(result.styles.elements.length>=500)throw new Error('서로 다른 스타일이 너무 많습니다.');
+ result.styles.elements.push({id:'export-surface',declarations:surface});
+ result.html='<div data-export-id="export-surface">'+result.html+'</div>';
+ if(new TextEncoder().encode(result.html).byteLength>2*1024*1024)throw new Error('정적 HTML 크기 제한을 초과했습니다.');
+ return {...result,prepared};}
  finally{if(timer)clearTimeout(timer);observer?.disconnect();component.unload();container.remove();}
 }
