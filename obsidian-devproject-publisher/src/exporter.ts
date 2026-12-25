@@ -26,7 +26,7 @@ export function prepare(app:App,file:TFile,source:string,selected:Set<string>=ne
  if(token.content!=='<p>[지원하지 않는 콘텐츠]</p>'){token.type='text';token.content='[HTML 제외]';emit('PRIVATE_CONTENT_BLOCKED');}}
  if(token.children)visit(token.children);}}
  visit(tokens);let renderInput=md.renderer.render(tokens,md.options,{});
- renderInput=renderInput.replace(/<li>\[([ xX])\] /g,(_,checked:string)=>'<li class="task-list-item"><input type="checkbox" disabled'+(checked!==' '?' checked':'')+'> ');
+ renderInput=renderInput.replace(/<li>(\s*<p>)?\[([ xX])\][ \t]/g,(_,paragraph:string|undefined,checked:string)=>'<li class="task-list-item">'+(paragraph||'')+'<input type="checkbox" disabled'+(checked!==' '?' checked':'')+'> ');
  renderInput=renderInput.replace(/<blockquote>\s*<p>\[!([a-zA-Z]+)\]([^\n<]*)(?:\n([^<]*))?<\/p>/g,(_,kind:string,label:string,body:string)=>'<blockquote class="callout"><p class="callout-title">'+(label.trim()||kind)+'</p>'+(body?'<p class="callout-content">'+body+'</p>':''));
  renderInput=renderInput.replace(/src="https:\/\/attachment\.invalid\/(attachment-[0-9]+)"/g,'data-dp-marker="$1"');
  return {renderInput,warnings,attachments};
