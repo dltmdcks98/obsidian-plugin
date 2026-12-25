@@ -5,7 +5,7 @@
   "slug": "fixture",
   "summary": "",
   "tags": [],
-  "html": "<h1 id=\"export-1\" data-export-id=\"export-1\">Public Example</h1>\n",
+  "html": "<div data-export-id=\"export-surface\"><h1 id=\"export-1\" data-export-id=\"export-1\">Public Example</h1>\n</div>",
   "styles": {
     "profileId": "obsidian-static-v1",
     "elements": [
@@ -17,6 +17,18 @@
           "font-weight": "bold",
           "display": "block"
         }
+      },
+      {
+        "id": "export-surface",
+        "declarations": {
+          "background-color": "#ffffff",
+          "color": "#202124",
+          "padding-top": "16px",
+          "padding-right": "16px",
+          "padding-bottom": "16px",
+          "padding-left": "16px",
+          "max-width": "100%"
+        }
       }
     ]
   },
@@ -25,7 +37,7 @@
     "schemaVersion": 1,
     "profile": "obsidian-static-v1",
     "obsidianVersion": "1.13.1",
-    "pluginVersion": "0.1.2"
+    "pluginVersion": "0.1.3"
   },
   "warnings": []
 }
