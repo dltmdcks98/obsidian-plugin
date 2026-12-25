@@ -22,3 +22,10 @@ The approved preview architecture uses internally generated, verified selected-b
 The VM tests execute real CommonJS `main.js` and generated module bundles with mocked Obsidian and denied unmocked networking. Chromium tests route a synthetic HTTPS origin wholly in memory and abort all other requests. Synthetic fixtures/screenshots are not live Obsidian Reading View, backend execution or physical mobile evidence; `isDesktopOnly:false` is not a mobile compatibility claim.
 
 Install is a separate approval gate. `npm run install:plugin -- --destination <vault/.obsidian/plugins> --dry-run` lists intended copies only. An explicit `--approved-install` is required to copy built manifest/main/versions; existing data.json is never copied or overwritten. Do not run against a real vault until parent/user approval and exact-hash independent review.
+
+### 긴 노트 미리보기 (0.1.1)
+
+동일한 안전 CSS 선언은 하나의 스타일 그룹으로 공유합니다. HTML 요소 최대 10,000개,
+중첩 깊이 128, 서로 다른 스타일 그룹 최대 500개, UTF-8 HTML 2 MiB 제한을
+적용합니다. 서버 DTO의 500개 스타일 제한은 유지하며 서버에서 허용하지 않는 CSS
+선언은 내보내지 않습니다. 링크·이미지·비공개 내용 필터 및 명시적 발행 절차는 동일합니다.
